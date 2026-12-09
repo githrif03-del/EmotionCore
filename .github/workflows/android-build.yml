@@ -67,9 +67,16 @@ jobs:
           python3 --version
           git --version
 
+      - name: Verify root Gradle wrapper
+        # The Gradle action's repo-wide wrapper scan also flags an unrelated vendored jar in
+        # the ARMSX2 submodule (3rdparty/sdl3/android-project), which this build never runs.
+        # So that scan is off below, and the one wrapper we do run is pinned by hash instead.
+        run: echo "76805e32c009c0cf0dd5d206bddc9fb22ea42e84db904b764f3047de095493f3  gradle/wrapper/gradle-wrapper.jar" | sha256sum -c -
+
       - name: Set up Gradle (cache)
         uses: gradle/actions/setup-gradle@v4
         with:
+          validate-wrappers: false
           # Only the default branch writes the cache; PRs read it. Avoids cache poisoning.
           cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/master' }}
 
